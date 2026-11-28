@@ -603,7 +603,7 @@ footer nav a{text-decoration:none}
 @media (max-width:860px){
   .pins{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:56px}
   .pinw[data-n="4"]{height:calc(100svh + 270svh)}
-  .pinw[data-n="2"]{height:calc(100svh + 110svh)}
+  .pinw[data-n="2"]{height:calc(100svh + 200svh)}
   /* lo que cambia */
   .pinw .head{margin-bottom:26px}
   .pinw .cards{display:grid}
@@ -617,8 +617,7 @@ footer nav a{text-decoration:none}
   .pinw .card .tx p{font-size:14.5px;margin-top:8px}
   /* oferta: una tarjeta que gira */
   .pinw[data-n="2"] .pins{perspective:1600px}
-  .pinw .offer{display:grid;transform-style:preserve-3d;transition:transform 1.9s cubic-bezier(.45,0,.15,1)}
-  .pinw[data-i="1"] .offer{transform:rotateY(180deg)}
+  .pinw .offer{display:grid;transform-style:preserve-3d;will-change:transform}
   .pinw .offer .box{grid-area:1/1;-webkit-backface-visibility:hidden;backface-visibility:hidden;opacity:1;transform:none}
   .pinw .offer .box:nth-child(2){transform:rotateY(180deg)}
   /* cómo trabajamos: texto arriba, un paso a la vez */
@@ -995,8 +994,10 @@ const pins=[...document.querySelectorAll('.pinw')];
 pins.forEach(p=>p.querySelectorAll('.card').forEach(c=>c.setAttribute('data-pin','')));
 function pinear(){
   pins.forEach(p=>{
-    if(!mqMovil.matches&&!p.classList.contains('siempre')){if(p.dataset.i!==undefined){delete p.dataset.i;p.querySelectorAll('[data-pin]').forEach(e=>e.classList.remove('on'))}return}
+    if(!mqMovil.matches&&!p.classList.contains('siempre')){const of=p.querySelector('.offer');if(of)of.style.transform='';if(p.dataset.i!==undefined){delete p.dataset.i;p.querySelectorAll('[data-pin]').forEach(e=>e.classList.remove('on'))}return}
     const n=+p.dataset.n,r=p.getBoundingClientRect(),t=r.height-innerHeight,pr=t>0?Math.min(.999,Math.max(0,-r.top/t)):0,i=String(Math.floor(pr*n));
+    const of=p.querySelector('.offer');
+    if(of){const x=Math.min(1,Math.max(0,(pr-.18)/.64)),e=x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;of.style.transform=`rotateY(${(e*180).toFixed(2)}deg)`}
     if(p.dataset.i!==i){p.dataset.i=i;p.querySelectorAll('[data-pin]').forEach((e,k)=>e.classList.toggle('on',String(k)===i))}
   });
 }
