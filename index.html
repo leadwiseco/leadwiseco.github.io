@@ -500,6 +500,22 @@ footer nav a{text-decoration:none}
 .rv.in{opacity:1}
 @media (prefers-reduced-motion:reduce){.rv{opacity:1;transition:none}.split .w{opacity:1;transform:none;filter:none;transition:none}}
 
+
+/* ── lo que cambia: un beneficio a la vez también en computadora ── */
+.pinw.siempre{height:calc(100svh + 270svh)}
+.pinw.siempre .pins{position:sticky;top:0;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:60px}
+.pinw.siempre .head{margin-bottom:clamp(20px,4vh,44px)}
+.pinw.siempre .cards{display:grid;grid-template-columns:1fr;max-width:560px;width:100%;margin:0 auto}
+.pinw.siempre .card{grid-area:1/1;flex-direction:column;align-items:center;text-align:center;background:none;border:0;border-radius:0;overflow:visible;
+  opacity:0;transform:translateY(16px) scale(.98);transition:opacity .7s var(--ease),transform .9s var(--out)!important;pointer-events:none}
+.pinw.siempre .card.on{opacity:1;transform:none;pointer-events:auto}
+.pinw.siempre .card .ic{width:100%;height:clamp(190px,30vh,260px);background:none}
+.pinw.siempre .card .ic::before{width:260px;height:260px;margin:-130px 0 0 -130px}
+.pinw.siempre .card .ic img{width:clamp(132px,20vh,180px);height:clamp(132px,20vh,180px)}
+.pinw.siempre .card .tx{padding:0 26px}
+.pinw.siempre .card .tx h3{font-size:clamp(19px,2vw,24px)}
+.pinw.siempre .card .tx p{font-size:clamp(14.5px,1.3vw,17px);margin-top:10px}
+
 /* ── celular: todo más compacto ── */
 @media (max-width:600px){
   body{font-size:15px}
@@ -673,7 +689,7 @@ footer nav a{text-decoration:none}
 
   <!-- QUÉ GANAS -->
   <section style="padding-top:0">
-    <div class="wrap pinw" data-n="4"><div class="pins">
+    <div class="wrap pinw siempre" data-n="4"><div class="pins">
       <div class="head rv">
         <span class="kick">Lo que cambia</span>
         <h2 class="split">Contenido que hace su trabajo.</h2>
@@ -979,7 +995,7 @@ const pins=[...document.querySelectorAll('.pinw')];
 pins.forEach(p=>p.querySelectorAll('.card').forEach(c=>c.setAttribute('data-pin','')));
 function pinear(){
   pins.forEach(p=>{
-    if(!mqMovil.matches){if(p.dataset.i!==undefined){delete p.dataset.i;p.querySelectorAll('[data-pin]').forEach(e=>e.classList.remove('on'))}return}
+    if(!mqMovil.matches&&!p.classList.contains('siempre')){if(p.dataset.i!==undefined){delete p.dataset.i;p.querySelectorAll('[data-pin]').forEach(e=>e.classList.remove('on'))}return}
     const n=+p.dataset.n,r=p.getBoundingClientRect(),t=r.height-innerHeight,pr=t>0?Math.min(.999,Math.max(0,-r.top/t)):0,i=String(Math.floor(pr*n));
     if(p.dataset.i!==i){p.dataset.i=i;p.querySelectorAll('[data-pin]').forEach((e,k)=>e.classList.toggle('on',String(k)===i))}
   });
