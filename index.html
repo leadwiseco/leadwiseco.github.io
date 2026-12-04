@@ -265,7 +265,7 @@ button.tile{cursor:pointer;transition:border-color .4s var(--ease)}
 .vp .po p.tm{color:#a8a8a8;font-size:12px;margin-top:6px}
 
 /* proceso: un solo visual */
-.proc{position:relative;height:440vh;padding:0}
+.proc{position:relative;height:560vh;padding:0}
 .proc .stick{position:sticky;top:0;height:100svh;display:flex;align-items:center;overflow:hidden}
 .proc .wrap{width:100%;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:clamp(32px,6vw,90px);align-items:center}
 .proc .kick{display:block}
@@ -645,14 +645,14 @@ footer nav a{text-decoration:none}
   .pl li p{max-height:none;opacity:1;margin-top:5px}
   .stgw{width:auto;height:min(calc(100svh - 312px),calc((100vw - 40px)*1.385));max-width:100%;align-self:center}
   /* una parada por paso: un deslizón fuerte no se salta pasos */
-  html{scroll-snap-type:y proximity}
+  html.iman{scroll-snap-type:y proximity}
   .imanes{display:block;position:absolute;inset:0;pointer-events:none}
   .imanes i{position:absolute;left:0;width:1px;height:1px;scroll-snap-align:start;scroll-snap-stop:always}
   .imanes i:nth-child(1){top:28svh}.imanes i:nth-child(2){top:138svh}.imanes i:nth-child(3){top:248svh}.imanes i:nth-child(4){top:358svh}
   /* cuatro puntos: en qué paso vas */
-  .pdts{display:flex;order:3;justify-content:center;gap:6px;margin:-6px 0 14px}
-  .pdts i{width:6px;height:6px;border-radius:3px;background:rgba(255,250,245,.22);transition:width .5s var(--out),background .4s var(--ease)}
-  .pdts i.on{width:20px;background:var(--acento)}
+  .pdts{display:flex;flex-direction:column;align-items:center;gap:7px;position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:3}
+  .pdts i{width:5px;height:5px;border-radius:3px;background:rgba(255,250,245,.25);transition:height .5s var(--out),background .4s var(--ease)}
+  .pdts i.on{height:22px;background:linear-gradient(180deg,#FF5B00,#FF2D6F)}
 }
 @media (max-width:600px){.proc h2{font-size:24px}.pl li span{font-size:10.5px}}
 
@@ -1138,6 +1138,8 @@ function proceso(){
   const r=proc.getBoundingClientRect(),tot=r.height-innerHeight,p=Math.min(1,Math.max(0,-r.top/tot));
   const s=Math.min(3,Math.floor(p*4));
   pl.style.setProperty('--p',(Math.min(1,p*1.05)).toFixed(3));
+  // el imán solo existe mientras la sección está fija; fuera de ella el scroll es normal
+  document.documentElement.classList.toggle('iman',mqMovil.matches&&r.top<=0&&r.bottom>=innerHeight);
   // al entrar a un paso su animación corre sola con reloj (computadora y celular)
   if(s!==paso){paso=s;esc.dataset.s=s;lis.forEach((li,k)=>{li.classList.toggle('on',k===s);li.querySelector('b').classList.toggle('brilla',k===s)});
     pdots.forEach((d,k)=>d.classList.toggle('on',k===s));
@@ -1147,7 +1149,7 @@ function proceso(){
 // el reloj se reinicia cada vez que la sección vuelve a verse
 new IntersectionObserver(([e])=>{
   enVista=e.isIntersecting;
-  if(!enVista){paso=-1;cancelAnimationFrame(rafP);rafP=0;return}
+  if(!enVista){paso=-1;cancelAnimationFrame(rafP);rafP=0;document.documentElement.classList.remove('iman');return}
   proceso();
 },{threshold:.35}).observe(stgw);
 // ── celular y tablet: secciones fijas que cambian con el scroll ──
