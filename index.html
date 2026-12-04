@@ -1123,10 +1123,15 @@ const ED=(()=>{
   };
 })();
 // celular: en cada paso la cámara se acerca a lo relevante (zonas en px del escenario de 520×720)
+const ZOOM_D=1.15;
 const ZONA=[[100,258,420,676],[100,258,420,676],[30,72,490,648],[80,70,440,572]];
 function encuadre(){
   const z=mqMovil.matches;stgw.classList.toggle('zoom',z);
-  if(!z){esc.style.transform='';return}
+  if(!z){
+    // el teléfono va de justo bajo la barra hasta que el feed (y≈660) toca el borde de abajo; solo el pie del teléfono sale de la pantalla
+    const W=stgw.clientWidth,st=proc.querySelector('.stick'),top0=stgw.getBoundingClientRect().top-st.getBoundingClientRect().top;
+    const nb=(document.getElementById('nav')?.offsetHeight||64)+10,Sv=(st.clientHeight-18-nb)/(660-18),S=Math.min(W/520*ZOOM_D,Sv);
+    esc.style.transform=`translate(${(W/2-S*260).toFixed(1)}px,${(nb-top0-S*18).toFixed(1)}px) scale(${S.toFixed(4)})`;return}
   const W=stgw.clientWidth,H=stgw.clientHeight,[x0,y0,x1,y1]=ZONA[Math.max(0,+esc.dataset.s||0)];
   const S=Math.min(W/(x1-x0),H/(y1-y0)),tx=W/2-S*(x0+x1)/2,ty=H/2-S*(y0+y1)/2;
   esc.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${S.toFixed(4)})`;
@@ -1172,7 +1177,7 @@ function pinear(){
     if(p.dataset.i!==i){p.dataset.i=i;p.querySelectorAll('[data-pin]').forEach((e,k)=>e.classList.toggle('on',String(k)===i))}
   });
 }
-addEventListener('resize',pinear,{passive:true});
+addEventListener('resize',()=>{pinear();encuadre()},{passive:true});
 // ── nav: fondo, parallax del hero y sección activa ──
 const nav=document.getElementById('nav'),bgw=document.getElementById('bgw');
 const navLinks=[...nav.querySelectorAll('[data-sec]')],ind=nav.querySelector('.ind');
