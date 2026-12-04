@@ -648,6 +648,9 @@ footer nav a{text-decoration:none}
   .pl li.on{opacity:1;transform:none}
   .pl li p{max-height:none;opacity:1;margin-top:5px}
   .stgw{width:auto;height:min(calc(100svh - 312px),calc((100vw - 40px)*1.385));max-width:100%;align-self:center}
+  /* prueba: la cámara se acerca a lo que importa de cada paso */
+  .stgw.zoom{width:100%;overflow:hidden;border-radius:18px;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 7%,#000 93%,transparent 100%)}
+  .stgw.zoom .esc{transition:transform 1s var(--out)}
   /* cuatro puntos: en qué paso vas */
   .pdts{display:flex;flex-direction:column;align-items:center;gap:7px;position:absolute;right:8px;top:50%;transform:translateY(-50%);z-index:3}
   .pdts i{width:5px;height:5px;border-radius:3px;background:rgba(255,250,245,.25);transition:height .5s var(--out),background .4s var(--ease)}
@@ -1079,7 +1082,7 @@ const esc=(()=>{
   </div>
 </div>`;
   const e=stgw.firstElementChild;
-  new ResizeObserver(([r])=>e.style.setProperty('--k',(r.contentRect.width/520).toFixed(4))).observe(stgw);
+  new ResizeObserver(([r])=>{e.style.setProperty('--k',(r.contentRect.width/520).toFixed(4));encuadre()}).observe(stgw);
   return e;
 })();
 // 03 · producción: la mano edita el post; todo es función del tiempo t (segundos)
@@ -1119,6 +1122,15 @@ const ED=(()=>{
     h1.classList.toggle('sel',t>=6.45&&t<8.09);
   };
 })();
+// celular: en cada paso la cámara se acerca a lo relevante (zonas en px del escenario de 520×720)
+const ZONA=[[100,258,420,676],[100,258,420,676],[30,72,490,648],[100,148,420,552]];
+function encuadre(){
+  const z=mqMovil.matches;stgw.classList.toggle('zoom',z);
+  if(!z){esc.style.transform='';return}
+  const W=stgw.clientWidth,H=stgw.clientHeight,[x0,y0,x1,y1]=ZONA[Math.max(0,+esc.dataset.s||0)];
+  const S=Math.min(W/(x1-x0),H/(y1-y0)),tx=W/2-S*(x0+x1)/2,ty=H/2-S*(y0+y1)/2;
+  esc.style.transform=`translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${S.toFixed(4)})`;
+}
 const lis=[...pl.children];let paso=-1,enVista=false,tIni=0,rafP=0;
 const mqMovil=matchMedia('(max-width:860px)');
 const DUR_P=[3.6,5.2,9.3,4.9],tv=[-1,-1,-1,-1];
@@ -1137,7 +1149,7 @@ function proceso(){
   const s=Math.min(3,Math.floor(p*4));
   pl.style.setProperty('--p',(Math.min(1,p*1.05)).toFixed(3));
   // al entrar a un paso su animación corre sola con reloj (computadora y celular)
-  if(s!==paso){paso=s;esc.dataset.s=s;lis.forEach((li,k)=>{li.classList.toggle('on',k===s);li.querySelector('b').classList.toggle('brilla',k===s)});
+  if(s!==paso){paso=s;esc.dataset.s=s;encuadre();lis.forEach((li,k)=>{li.classList.toggle('on',k===s);li.querySelector('b').classList.toggle('brilla',k===s)});
     pdots.forEach((d,k)=>d.classList.toggle('on',k===s));
     if(reduce)ponT(s,DUR_P[s]);
     else{ponT(s,0);tIni=performance.now();cancelAnimationFrame(rafP);rafP=requestAnimationFrame(reloj)}}
