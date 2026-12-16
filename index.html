@@ -17,7 +17,7 @@
 <link rel="icon" href="favicon.svg?v=2" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&family=Jost:wght@600&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 *{box-sizing:border-box}
@@ -1544,6 +1544,14 @@ footer nav a{text-decoration:none}
   .hero::after,.hero .bgw::after{content:none}
   .hero .bgw{will-change:auto;transform:none!important}
 }
+
+/* ===== Jost en encabezados y frases destacadas (manual de marca v2). El logotipo, las cifras, los botones y los textos siguen en Geist.
+   Fuera: las piezas de clientes (.esc) y las pantallas de Instagram y Facebook (.ig3, .fb3). ===== */
+:is(h1,h2,h3):not(.hlogo,.esc *,.ig3 *,.fb3 *),.why .mf,.fstep label.q,.fin-h,.cnext b,.la .st p,.lb .ex .cap,.lb .fx b,.ld .im .ch p,.le .zt p,.lf .hpx p,.pj .ba .cp b,.hs figcaption b{font-family:Jost,Geist,system-ui,sans-serif!important;letter-spacing:-.025em!important}
+/* Jost tiene astas más altas: más aire en la máscara de los títulos que entran por líneas, y que partan desde más abajo */
+.lnr .ln{padding-top:.14em;margin-top:-.14em}
+.lnr:not(.v) .ln>span{transform:translateY(135%)}
+@media (prefers-reduced-motion:reduce){.lnr:not(.v) .ln>span{transform:none}}
 </style>
 </head>
 <body>
