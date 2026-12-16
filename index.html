@@ -1520,23 +1520,29 @@ footer nav a{text-decoration:none}
   .dat .stats .d{font-size:12px!important;line-height:1.35!important;max-width:none}
 }
 /* ── ronda 17 ── */
-.stb{display:none}
+.reloj,.barra{display:none}
 /* fichas: las escenas fijas empiezan pegadas arriba (heredaban el espacio general de section y arrancaban bajas) */
 .caso :is(.im,.zm,.hz,.ex){padding:0}
 /* celular: la orilla de arriba del hero es un tono sólido igual al de la zona del reloj, y de ahí nace el líquido */
 @media (max-width:734px){
-  html:not(.barra),html:not(.barra) body{background:#14233F}
+  html:not(.oscuro),html:not(.oscuro) body{background:#14233F}
   /* el azul solo debe verse arriba del hero: todo el contenido lleva su propio negro */
   main,footer{background:#000;isolation:isolate}
-  /* Safari (iOS 26) pinta la zona del reloj según lo que esté fijo en la orilla de arriba. Sobre el hero el menú es transparente
-     y no recibe toques: Safari lo ignora y deja pasar la página. Ya fuera del hero, .stb (negro liso) define esa zona */
+  /* Zona del reloj (Safari, iOS 26): toma el color liso de .reloj, y solo lo vuelve a leer cuando ese elemento aparece o cambia; por eso
+     lo prende y apaga tope(): azul en lo alto del hero, nada a medio hero (pasa la página), negro después.
+     .barra es el degradado del menú: sticky, la mueve Safari junto con la página y no se atrasa. Empieza a 12px para que no lea su color */
   .nav,.nav .wrap{pointer-events:none}
   .nav .wm,.nav .btn{pointer-events:auto}
   .nav::before,.nav.solid::before{content:none}
-  .nav.conb::before{content:"";opacity:var(--to,0);transition:none;background:#000;-webkit-mask:linear-gradient(180deg,#000 0,#000 14px,rgba(0,0,0,.72) 50%,transparent 100%);mask:linear-gradient(180deg,#000 0,#000 14px,rgba(0,0,0,.72) 50%,transparent 100%)}
-  html.barra .stb{display:block;position:fixed;top:0;left:0;right:0;height:12px;z-index:51;background:#000;pointer-events:none}
-  .hero{background:#000}
-  .hero::after{background:linear-gradient(180deg,#14233F 0%,rgba(20,35,63,.86) 5%,rgba(20,35,63,.5) 13%,rgba(20,35,63,.18) 21%,rgba(20,35,63,0) 30%),linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.06) 49%,rgba(0,0,0,.18) 57%,rgba(0,0,0,.36) 65%,rgba(0,0,0,.58) 73%,rgba(0,0,0,.8) 80%,rgba(0,0,0,.94) 85%,#000 90%)}
+  html.arriba .reloj,html.fuera .reloj{display:block;position:fixed;top:0;left:0;right:0;height:12px;z-index:51;background:#14233F;pointer-events:none}
+  html.fuera .reloj{background:#000}
+  .barra{display:block;position:sticky;top:12px;z-index:60;height:0;pointer-events:none}
+  .barra::after{content:"";position:absolute;top:0;left:0;right:0;height:76px;background:linear-gradient(180deg,#000 0,rgba(0,0,0,.72) 45%,rgba(0,0,0,0) 100%)}
+  /* el azul de arriba y el negro de abajo van dentro del propio dibujo del líquido (uM en el shader): una sola capa que no se puede
+     desfasar. El fondo del hero repite los mismos tonos por si Safari tarda en pintar el líquido */
+  .hero{background:linear-gradient(180deg,#14233F 0%,#182C50 30%,#13233F 52%,#060B14 74%,#000 90%)}
+  .hero::after,.hero .bgw::after{content:none}
+  .hero .bgw{will-change:auto;transform:none!important}
 }
 </style>
 </head>
@@ -1551,7 +1557,7 @@ footer nav a{text-decoration:none}
     <animateTransform attributeName="gradientTransform" type="translate" from="-72 0" to="0 0" dur="2.2s" repeatCount="indefinite"/>
   </linearGradient></defs></svg>
 
-<div class="stb" aria-hidden="true"></div>
+<div class="reloj" aria-hidden="true"></div>
 <header class="nav" id="nav">
   <div class="wrap">
     <a href="#" class="wm" aria-label="LeadWise, inicio"><canvas class="wml" aria-hidden="true"></canvas><svg class="wmi" viewBox="0 0 151.69 65.64" aria-hidden="true"><polygon points="41.89 65.64 23.89 65.64 0 0 18 0 41.89 65.64"/><polygon points="151.69 0 127.8 65.64 107.57 65.64 93.64 27.36 79.71 65.64 59.89 65.64 36 0 54 0 69.8 43.41 84.64 2.63 85.6 0 101.68 0 102.64 2.63 117.69 43.97 133.69 0 151.69 0"/></svg></a>
@@ -1572,6 +1578,8 @@ footer nav a{text-decoration:none}
       <div class="ent hcta" style="animation-delay:1.25s"><a href="#contacto" class="btn luz big">Trabajemos</a></div>
     </div>
   </section>
+
+  <div class="barra" aria-hidden="true"></div>
 
   <!-- POR QUÉ -->
   <section class="why">
@@ -2006,12 +2014,13 @@ addEventListener('resize',pinear,{passive:true});
 //    un pulso suave como de beat y cambios de color que barren como ola de tinta. Todo el tiempo es periódico: el loop no tiene costura.
 //    Se dibuja a media resolución, a 30 cuadros y solo mientras el hero se ve.
 (()=>{const cv=document.getElementById('liq');if(!cv)return;
-  const fallback=()=>{cv.style.background='linear-gradient(170deg,#07101F 0%,#1C1D1F 45%,#2A4778 85%,#86A6D2 130%)';cv.classList.add('on')};
+  const cel=matchMedia('(max-width:734px)');
+  const fallback=()=>{if(cel.matches)return;cv.style.background='linear-gradient(170deg,#07101F 0%,#1C1D1F 45%,#2A4778 85%,#86A6D2 130%)';cv.classList.add('on')};
   const gl=cv.getContext('webgl',{antialias:false,alpha:false,depth:false,powerPreference:'low-power'});if(!gl){fallback();return}
   const sh=(t,src)=>{const x=gl.createShader(t);gl.shaderSource(x,src);gl.compileShader(x);return x};
   const pr=gl.createProgram();
   gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 uR;uniform float uA,uRe;uniform vec3 uA0,uA1,uA2,uB0,uB1,uB2;
+  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`precision highp float;uniform vec2 uR;uniform float uA,uRe,uM;uniform vec3 uA0,uA1,uA2,uB0,uB1,uB2;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<3;i++){s+=a*n(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return s;}
@@ -2024,17 +2033,20 @@ void main(){vec2 uv=gl_FragCoord.xy/uR,p=vec2(uv.x*uR.x/uR.y,uv.y)*1.5*.55;
   vec2 d=normalize(vec2(1.,.45+.35*sin(uA)));
   float w=(fbm(p*1.3+cir(uA,1.2))-.5)*1.1+(r.x-.5)*.6;
   float m=smoothstep(-.45,.45,sin(uA-dot(uv-.5,d)*2.2+w*2.));
-  gl_FragColor=vec4(mix(pal(f,uA0,uA1,uA2),pal(f,uB0,uB1,uB2),m),1.);}`));
+  vec3 c=mix(pal(f,uA0,uA1,uA2),pal(f,uB0,uB1,uB2),m);
+  if(uM>.5){float t=1.-uv.y;c=mix(c,vec3(.0784,.1373,.2471),1.-smoothstep(.015,.3,t));
+    c+=(h(gl_FragCoord.xy)-.5)*.012*smoothstep(.015,.1,t);c*=1.-pow(smoothstep(.4,.9,t),1.25);}
+  gl_FragColor=vec4(c,1.);}`));
   gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){fallback();return}
   gl.useProgram(pr);const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   const lp=gl.getAttribLocation(pr,'p');gl.enableVertexAttribArray(lp);gl.vertexAttribPointer(lp,2,gl.FLOAT,false,0,0);
-  const U={};['uR','uA','uRe','uA0','uA1','uA2','uB0','uB1','uB2'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
+  const U={};['uR','uA','uRe','uM','uA0','uA1','uA2','uB0','uB1','uB2'].forEach(k=>U[k]=gl.getUniformLocation(pr,k));
   // marino es la paleta aprobada del Reel 02; acero es un paso más claro entre marino y cielo donde el blanco aún se lee
   const PAL={marino:['#07101F','#2A4778','#86A6D2'],acero:['#1A3460','#4C70A8','#A9C4E6']};
   const c3=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)/255);
   // loop de 30 s: marino → ola → acero → ola → marino; sin música respira lento: un ciclo cada 6 s (5 por vuelta)
   const LOOP=30,PULSO=6;
-  const size=()=>{const k=.5*Math.min(devicePixelRatio||1,2),w=Math.max(2,Math.round(cv.clientWidth*k)),h=Math.max(2,Math.round(cv.clientHeight*k));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(U.uR,cv.width,cv.height)};
+  const size=()=>{const k=.5*Math.min(devicePixelRatio||1,2),w=Math.max(2,Math.round(cv.clientWidth*k)),h=Math.max(2,Math.round(cv.clientHeight*k));if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;gl.viewport(0,0,w,h)}gl.uniform2f(U.uR,cv.width,cv.height);gl.uniform1f(U.uM,cel.matches?1:0)};
   const A=PAL.marino.map(c3),B=PAL.acero.map(c3);
   // una sola forma de líquido para las dos paletas; el frente de color cruza sin parar y su fase es el ángulo del loop: no hay costura
   const draw=sec=>{const t=((sec%LOOP)+LOOP)%LOOP;
@@ -2090,26 +2102,21 @@ function marca(id){
 }
 const secs=['proyectos','proceso','contacto'].map(id=>document.getElementById(id));
 let ticking=false;
-// celular: sobre el hero no hay barra (el fondo pasa por detrás del reloj). La barra entra donde el hero ya terminó en negro:
-// primero el degradado, con inercia, y al final .stb, que le da a Safari el negro liso para la zona del reloj
-const CEL=matchMedia('(max-width:734px)'),raiz=document.documentElement,heroEl=document.getElementById('hero'),tcol=document.querySelector('meta[name="theme-color"]');
-let tbO=null,tbRaf=0,tbT=0,tbFin=null;
-const suave=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)},tbMeta=()=>suave((scrollY-heroEl.offsetHeight+100)/80);
-function tbPinta(){nav.style.setProperty('--to',tbO.toFixed(3));nav.classList.toggle('conb',tbO>0)}
-function tbPaso(now){const dt=Math.min(.05,(now-tbT)/1000),o=tbMeta();tbT=now;tbO+=(o-tbO)*(1-Math.exp(-dt/.12));
-  const fin=Math.abs(o-tbO)<.004;if(fin)tbO=o;tbPinta();tbRaf=fin?0:requestAnimationFrame(tbPaso)}
-function tope(y){
-  if(!CEL.matches){if(tbO!==null){tbO=tbFin=null;cancelAnimationFrame(tbRaf);tbRaf=0;raiz.classList.remove('barra');tcol.content='#000000'}return}
-  const f=y>=heroEl.offsetHeight-14;if(f!==tbFin){tbFin=f;raiz.classList.toggle('barra',f);tcol.content=f?'#000000':'#14233F'}
-  if(tbO===null){tbO=tbMeta();tbPinta();return}
-  if(!tbRaf&&tbO!==tbMeta()){tbT=performance.now();tbRaf=requestAnimationFrame(tbPaso)}}
-tope(scrollY);CEL.addEventListener('change',()=>tope(scrollY));
+// celular: avisa a Safari de qué color va la zona del reloj. El negro entra y sale con margen, cuando detrás todavía hay negro vacío
+// (entre el final del hero y el primer texto), para que al subir rápido ya se haya quitado antes de que se asome el hero
+const CEL=matchMedia('(max-width:734px)'),raiz=document.documentElement,tcol=document.querySelector('meta[name="theme-color"]'),kick1=document.querySelector('.why .kick');
+let zona=null,corteY=0;
+function mideTope(){corteY=document.getElementById('hero').offsetHeight;let k=kick1.getBoundingClientRect().top+scrollY;corteY=Math.max(corteY,k-90)}
+function tope(y){const z=!CEL.matches?'pc':y<=4?'arriba':y>=corteY?'fuera':y>=innerHeight*.7?'fin':'hero';if(z===zona)return;zona=z;
+  raiz.classList.toggle('arriba',z==='arriba');const n=z!=='arriba'&&z!=='hero';raiz.classList.toggle('fuera',z==='fuera');raiz.classList.toggle('oscuro',n);tcol.content=n?'#000000':'#14233F'}
+mideTope();tope(scrollY);CEL.addEventListener('change',()=>{mideTope();tope(scrollY)});addEventListener('resize',()=>{mideTope();tope(scrollY)},{passive:true});addEventListener('load',()=>{mideTope();tope(scrollY)});
 function onScroll(){
   if(ticking)return;ticking=true;
   requestAnimationFrame(()=>{
     ticking=false;const y=scrollY;
     nav.classList.toggle('solid',y>(CEL.matches?8:40));tope(y);
-    if(!reduce&&y<innerHeight*1.2)bgw.style.transform=`translate3d(0,${(y*.3).toFixed(1)}px,0)`;
+    // el desplazamiento del fondo es solo de computadora: en Safari de iPhone llega tarde y deja franjas
+    if(!reduce&&!CEL.matches&&y<innerHeight*1.2)bgw.style.transform=`translate3d(0,${(y*.3).toFixed(1)}px,0)`;
     const mid=innerHeight*.45;let act=null;
     secs.forEach(s=>{const r=s.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)act=s.id});
     marca(act);
