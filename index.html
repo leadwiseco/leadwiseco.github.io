@@ -1423,6 +1423,8 @@ footer nav a{text-decoration:none}
 @keyframes fdw{to{opacity:1;filter:none;transform:none}}
 /* brillo del título: borde claro y halo en los azules de la marca, barre de izquierda a derecha y se apaga detrás (como Colgate × TikTok Shop del portafolio) */
 .ptit{position:relative;width:fit-content}
+/* la capa del brillo viaja más allá del título: se recorta para que la página no crezca de lado (en celular la hacía alejarse) */
+.prc{overflow-x:clip}
 /* el barrido son dos capas que se mueven en sentidos contrarios: la ventana avanza y el texto se queda quieto (no se repinta nada por cuadro) */
 .ptit .luz-t{position:absolute;inset:-46px;font-style:normal;pointer-events:none;color:#fff;transform:translateX(-70%);
   -webkit-mask-image:linear-gradient(90deg,transparent 4%,#000 45%,transparent 62%);mask-image:linear-gradient(90deg,transparent 4%,#000 45%,transparent 62%)}
@@ -1559,6 +1561,52 @@ footer nav a{text-decoration:none}
   .hero .bgw{will-change:auto;transform:none!important}
 }
 
+/* ===== planes ===== */
+.pln{padding:clamp(70px,11vh,130px) 0 clamp(40px,6vh,80px)}
+.pln .phd{text-align:center;max-width:640px;margin:0 auto clamp(34px,5vh,52px)}
+.pln .phd h2{margin:10px 0 0;font-size:clamp(38px,4.6vw,62px);line-height:1.04;letter-spacing:-.045em}
+.pln .phd p{margin:16px auto 0;max-width:46ch;color:var(--sub);font-size:clamp(16px,1.4vw,19px);text-wrap:pretty}
+.pgr{display:grid;grid-template-columns:1fr 1fr;gap:20px;max-width:980px;margin:0 auto}
+.pcd{display:flex;flex-direction:column;padding:clamp(26px,3.4vw,40px);border-radius:28px;--tint:rgba(28,28,30,.42)}
+.pcd h3{margin:0;font-size:clamp(30px,3vw,40px);line-height:1;letter-spacing:-.04em}
+.pcd .ptg{margin:10px 0 0;color:var(--sub);font-size:17px}
+.pcd ul{list-style:none;margin:26px 0 32px;padding:22px 0 0;border-top:1px solid var(--line);display:grid;gap:14px;flex:1}
+.pcd li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.4}
+.pcd li svg{flex:none;width:20px;height:20px;margin-top:1px;fill:none;stroke:var(--cielo);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.pcd .btn{align-self:flex-start}
+.pcd .btn.ghost{padding:15px 24px;font-size:16px}
+.pcd.pro{--tint:rgba(42,71,120,.30)}
+.pcd.pro::before{background-image:linear-gradient(160deg,rgba(155,187,224,.20),rgba(42,71,120,.10) 45%,rgba(0,0,0,0) 80%)}
+/* halo al pasar el cursor: una luz azul clara recorre el borde de la tarjeta (mismo giro que el botón Trabajemos), con su resplandor */
+.pcd{overflow:visible}
+.phalo{position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;z-index:4;opacity:0;transition:opacity .45s var(--ease);will-change:opacity}   /* su propia capa: sobre el vidrio, sin ella Chrome dejaba de dibujarla al terminar la transición */
+.phalo::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;
+  background:conic-gradient(from var(--r),transparent 0 46%,#5F82B8 64%,#9BBBE0 80%,#DCE8F5 88%,#9BBBE0 93%,transparent 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:gira 3.2s linear infinite paused}
+/* el resplandor es la misma línea más gruesa en una capa que se difumina completa (el filtro va antes que la máscara) */
+.phalo.g{filter:blur(12px)}.phalo.g::before{padding:5px}
+.pcd:hover .phalo.g,.pcd:focus-within .phalo.g{opacity:.9}
+@media (hover:hover) and (pointer:fine){
+  .pcd:hover .phalo,.pcd:focus-within .phalo{opacity:1}
+  .pcd:hover .phalo::before,.pcd:focus-within .phalo::before{animation-play-state:running}
+}
+@media (hover:none){.phalo{display:none}}
+@media (prefers-reduced-motion:reduce){.phalo::before{animation:none}}
+/* acabado neumórfico (2026-12-21): la tarjeta sale del fondo con luz arriba a la izquierda y sombra abajo a la derecha.
+   Colores por plan: Estándar en blanco, negro y grises; Pro en blanco, grises y azules */
+.pln{background:linear-gradient(180deg,#000 0,#0b0b0c 22%,#0b0b0c 80%,#000 100%)}
+.pcd{position:relative;background:linear-gradient(145deg,#141416,#0a0a0b);border:0;
+  box-shadow:-12px -12px 28px rgba(255,255,255,.035),16px 18px 38px rgba(0,0,0,.85),inset 1px 1px 0 rgba(255,255,255,.07),inset -1px -1px 0 rgba(0,0,0,.55)}
+.pcd ul{border-top:0;position:relative}
+.pcd ul::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.28),rgba(255,255,255,.06))}
+.pcd.pro{background:linear-gradient(145deg,#141a24,#0a0b0e)}
+.pcd.pro ul::before{background:linear-gradient(90deg,#9BBBE0,rgba(42,71,120,.25))}
+.pcd.est li svg{stroke:#BDBDC2}
+.pcd.est .ptg{color:#8E8E93}
+.pcd.est .phalo::before{background:conic-gradient(from var(--r),transparent 0 46%,#3A3A3C 62%,#8E8E93 78%,#E5E5EA 88%,#fff 92%,transparent 100%)}
+.pcd.est .phalo.g{opacity:0}.pcd.est:hover .phalo.g{opacity:.45}
+@media (hover:hover){.pcd.est .btn.ghost:hover{background:#fff;color:#000;border-color:#fff}}
+@media (max-width:734px){.pgr{grid-template-columns:1fr;gap:14px}.pcd{border-radius:22px}.pcd .btn{align-self:stretch;justify-content:center}}
 /* ===== Jost en encabezados y frases destacadas (manual de marca v2). El logotipo, las cifras, los botones y los textos siguen en Geist.
    Fuera: las piezas de clientes (.esc) y las pantallas de Instagram y Facebook (.ig3, .fb3). ===== */
 :is(h1,h2,h3):not(.hlogo,.esc *,.ig3 *,.fb3 *),.why .mf,.fstep label.q,.fin-h,.cnext b,.la .st p,.lb .ex .cap,.lb .fx b,.ld .im .ch p,.le .zt p,.lf .hpx p,.pj .ba .cp b,.hs figcaption b{font-family:Jost,Geist,system-ui,sans-serif!important;letter-spacing:-.025em!important}
@@ -1586,6 +1634,7 @@ footer nav a{text-decoration:none}
     <nav class="links">
       <a href="#proyectos" data-sec="proyectos">Proyectos</a>
       <a href="#proceso" data-sec="proceso">Cómo trabajamos</a>
+      <a href="#planes" data-sec="planes">Planes</a>
       <a href="#contacto" class="btn ghost luz" data-sec="contacto">Trabajemos</a>
     </nav>
   </div>
@@ -1611,11 +1660,11 @@ footer nav a{text-decoration:none}
     </div>
   </section>
 
-  <!-- DATOS: cifras confirmadas por David (2026-12-14) -->
+  <!-- DATOS: cifras confirmadas por David (2026-12-14); "Nuestro trabajo" en lugar de "marcas que hoy publican" (Estrategia, 2026-12-21: aún no hay clientes que paguen) -->
   <section class="dat">
     <div class="wrap">
       <div class="stats stg" id="stats">
-        <div><div class="c">Marcas</div><div class="v" data-to="3">0</div><div class="d">Negocios que hoy publican con nosotros cada mes.</div></div>
+        <div><div class="c">Marcas</div><div class="v" data-to="3">0</div><div class="d">Para las que hemos creado contenido.</div></div>
         <div><div class="c">Publicaciones</div><div class="v" data-to="120" data-pre="+">0</div><div class="d">Piezas diseñadas, escritas y publicadas.</div></div>
         <div><div class="c">Respuesta</div><div class="v" data-to="24" data-pre="&lt;" data-suf=" h">0</div><div class="d">Para contestarte en días hábiles.</div></div>
       </div>
@@ -1623,7 +1672,7 @@ footer nav a{text-decoration:none}
   </section>
 
   <div class="trust">
-    <span class="kick">Han confiado en LeadWise</span>
+    <span class="kick">Nuestro trabajo</span>
     <div class="mq" aria-label="As Ar-T, SYL Drinks y COPARMEX UIC">
       <div class="mq-in" aria-hidden="true">
         <span><img class="lg" src="assets/logos/asart.png" alt="">As Ar-T<i>imprenta</i></span><span><img class="lg" src="assets/logos/syl.png" alt="">SYL Drinks<i>bebidas</i></span><span><img class="lg" src="assets/logos/uic.png" alt="">COPARMEX UIC<i>capítulo universitario</i></span>
@@ -1641,7 +1690,7 @@ footer nav a{text-decoration:none}
       <div class="wrap ghd"><span class="kick">Proyectos</span><h2 class="lnr">Trabajo reciente.</h2></div>
       <div class="gtr" id="gtr">
         <article class="gs" data-c="asart">
-          <div class="gtx"><span>As Ar-T · Imprenta</span><h3>Un feed que se reconoce de lejos.</h3><p>Identidad renovada y contenido cada mes.</p><button class="btn" type="button" data-open="asart" aria-haspopup="dialog">Ver proyecto</button></div>
+          <div class="gtx"><span>As Ar-T · Imprenta</span><h3>Un feed que se reconoce de lejos.</h3><p>Identidad renovada y un sistema de contenido.</p><button class="btn" type="button" data-open="asart" aria-haspopup="dialog">Ver proyecto</button></div>
           <div class="ghero" aria-hidden="true"></div>
         </article>
         <article class="gs" data-c="syl">
@@ -1685,6 +1734,24 @@ footer nav a{text-decoration:none}
     </div>
     </div>
   </section>
+  <!-- PLANES: sin precios por ahora (los define Estrategia) -->
+  <section id="planes" class="pln">
+    <div class="wrap">
+      <div class="phd"><span class="kick">Planes</span><h2>Elige cómo empezamos.</h2><p>Los dos son para Instagram y Facebook, con hasta 2 rondas de cambios por pieza y un reporte cada mes. Lo que cambia es de dónde salen las fotos.</p></div>
+      <div class="pgr">
+        <article class="pcd est"><i class="phalo g" aria-hidden="true"></i><i class="phalo" aria-hidden="true"></i>
+          <h3>Estándar</h3><p class="ptg">Tus redes al día con las fotos que ya tienes.</p>
+          <ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>12 posts y carruseles al mes</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>8 historias al mes</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Con las fotos que ya tienes o nos mandas</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Diseño, texto y programación: lo hacemos nosotros</span></li></ul>
+          <a href="estandar/" class="btn ghost" data-plan="Estándar">Quiero Estándar</a>
+        </article>
+        <article class="pcd pro"><i class="phalo g" aria-hidden="true"></i><i class="phalo" aria-hidden="true"></i>
+          <h3>Pro</h3><p class="ptg">Contenido nuevo, hecho en tu negocio.</p>
+          <ul><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Una sesión al mes con fotógrafo en tu negocio</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>15 fotos editadas y 3 reels</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>12 publicaciones: 9 posts y carruseles, y 3 reels</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>8 historias al mes</span></li><li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg><span>Una llamada de 30 minutos cada mes</span></li></ul>
+          <a href="pro/" class="btn" data-plan="Pro">Quiero Pro</a>
+        </article>
+      </div>
+    </div>
+  </section>
   <!-- CONTACTO: igual que el del portafolio (pastilla Perfil / Trabajemos + widget) -->
   <section class="csec" id="contacto">
     <div class="cbg" aria-hidden="true"></div>
@@ -1712,14 +1779,20 @@ footer nav a{text-decoration:none}
           <input class="inp" id="i-nombre" maxlength="60" aria-describedby="err" name="nombre" autocomplete="given-name" enterkeyhint="next" placeholder="Tu nombre"></div>
         <div class="fstep" data-k="email"><label class="q" for="i-email" id="q-email">¿A qué correo te escribimos?</label>
           <input class="inp" id="i-email" maxlength="254" aria-describedby="err" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" enterkeyhint="next" placeholder="tu@correo.com">
-          <p class="legal">LeadWise usa tus datos para contactarte, preparar tu revisión de perfil y darte seguimiento. Puedes pedir que los borremos cuando quieras.</p>
+          <p class="legal">LeadWise usa tus datos para contactarte, preparar tu revisión de perfil y darte seguimiento. Puedes pedir que los borremos cuando quieras. </p>
           <label class="chk"><input type="checkbox" id="i-nonov"> Prefiero no recibir contenido ni novedades de LeadWise.</label></div>
         <div class="fstep" data-k="negocio"><label class="q" for="i-negocio">¿Cómo se llama tu negocio?</label>
           <input class="inp" id="i-negocio" maxlength="80" aria-describedby="err" name="negocio" autocomplete="organization" enterkeyhint="next" placeholder="Nombre del negocio"></div>
         <div class="fstep" data-k="giro"><label class="q" for="i-giro">¿A qué se dedica?</label>
           <input class="inp" id="i-giro" maxlength="120" aria-describedby="err" name="giro" enterkeyhint="next" placeholder="Ej. consultorio dental, cafetería, despacho"></div>
+        <div class="fstep" data-k="ciudad"><label class="q" for="i-ciudad">¿En qué ciudad o colonia está?</label>
+          <input class="inp" id="i-ciudad" maxlength="80" aria-describedby="err" name="ciudad" autocomplete="address-level2" enterkeyhint="next" placeholder="Ej. Roma Norte, CDMX"></div>
         <div class="fstep" data-k="instagram" data-optional><label class="q" for="i-ig">¿Cuál es su Instagram?</label><small>Si todavía no tiene, déjalo vacío.</small>
           <input class="inp" id="i-ig" maxlength="60" aria-describedby="err" name="instagram" autocapitalize="off" autocorrect="off" enterkeyhint="next" placeholder="@tunegocio"></div>
+        <div class="fstep" data-k="fotos" data-opt><label class="q">¿Tienes fotos o video de tu negocio?</label><small>Propios, no de internet.</small>
+          <div class="opts"><button type="button" class="opt">Sí, muchos</button><button type="button" class="opt">Algunos</button><button type="button" class="opt">Casi ninguno</button></div></div>
+        <div class="fstep" data-k="reglas" data-opt><label class="q">¿Hay algo que no puedas mostrar en redes?</label><small>Por ejemplo, secreto profesional, menores de edad o reglas de PROFECO.</small>
+          <div class="opts"><button type="button" class="opt">No, nada</button><button type="button" class="opt">Sí, hay cosas que no puedo mostrar</button><button type="button" class="opt">No estoy seguro</button></div></div>
         <div class="fstep" data-k="meta" data-opt><label class="q">¿Qué te gustaría lograr?</label>
           <div class="opts"><button type="button" class="opt">Que más gente me vea</button><button type="button" class="opt">Que me escriban más clientes</button><button type="button" class="opt">Publicar sin que me quite tiempo</button><button type="button" class="opt">Todavía no lo tengo claro</button></div></div>
         <div class="fstep" data-k="whatsapp"><label class="q" for="i-wa">¿Y tu WhatsApp?</label><small>10 dígitos. Ahí te mandamos tu revisión.</small>
@@ -2129,7 +2202,7 @@ const navLinks=[...nav.querySelectorAll('[data-sec]')];
 function marca(id){
   navLinks.forEach(a=>a.classList.toggle('on',a.dataset.sec===id));
 }
-const secs=['proyectos','proceso','contacto'].map(id=>document.getElementById(id));
+const secs=['proyectos','proceso','planes','contacto'].map(id=>document.getElementById(id));
 let ticking=false;
 // celular: avisa a Safari de qué color va la zona del reloj. El negro entra y sale con margen, cuando detrás todavía hay negro vacío
 // (entre el final del hero y el primer texto), para que al subir rápido ya se haya quitado antes de que se asome el hero
@@ -2162,7 +2235,7 @@ const PROYECTOS={
     lede:'Imprenta en Ciudad de México: tazas, playeras, termos, stickers y lonas, desde una pieza.',
     facts:[['El reto','Mucho trabajo bien hecho y un feed que no lo reflejaba: publicaciones sueltas, sin una línea que se reconociera.'],
            ['Lo que hicimos','Modernizamos su identidad alrededor del azul real y armamos un sistema de plantillas para promociones, lanzamientos, testimonios, producto y cuidados.'],
-           ['Cada mes','Calendario, diseño y textos listos para publicar. El equipo de As Ar-T solo revisa y aprueba.']],
+           ['El sistema','Calendario, diseño y textos pensados para que su equipo solo revise y apruebe.']],
     gal:['01-taza-sublimada','06-lanzamiento','03-solo-titular','04-foto-texto','05-cita','02-promo-semana','09-foto-completa','08-nueva-tecnica','10-foto-texto-lona','11-detalle-stickers','07-promo-mes','12-foto-bloque-cuidados'].map(n=>A+n+'.jpg'),
     perfil:{h:'Un feed que se reconoce de lejos.',p:'Así se ve su cuenta con el sistema completo: el azul real como base, un formato por tipo de publicación y el producto siempre como protagonista.',
       u:'serviciosas_art',n:'As Ar-T',cat:'Servicio de impresión',bio:'Tu visión, nuestra impresión.<br>Tazas, playeras, termos, stickers y lonas desde una pieza.<br>Cotiza por WhatsApp 👇',
@@ -2514,7 +2587,7 @@ function centra(t){const r=t.getBoundingClientRect(),cs=getComputedStyle(t),pt=p
 document.querySelectorAll('a[href^="#"]:not([href="#"]):not([href="#contacto"]):not([data-close])').forEach(a=>a.addEventListener('click',e=>{const t=document.querySelector(a.getAttribute('href'));if(!t||a.closest('.caso,dialog'))return;e.preventDefault();history.replaceState(null,'',a.getAttribute('href'));centra(t)}));
 // contacto: la tarjeta cambia de alto al abrir el formulario, así que se calcula con su alto final. Se centra en la pantalla el bloque completo;
 // si no cabe, la pastilla con la tarjeta; si tampoco, solo la tarjeta
-function metaContacto(){const c=document.getElementById('fcard'),sec=document.getElementById('contacto'),y0=scrollY,top=x=>x.getBoundingClientRect().top+y0;
+function metaContacto(){const c=document.getElementById('fcard'),sec=document.getElementById('contacto'),top=x=>{let y=0;for(let n=x;n;n=n.offsetParent)y+=n.offsetTop;return y};   // posición de diseño: sin contar las animaciones de entrada
   const fin=top(c)+(parseFloat(c.style.height)||c.offsetHeight),nv=nav.offsetHeight+4,H=innerHeight;
   // centrado en la pantalla, pero nunca detrás del menú
   for(const x of [sec.querySelector('.eb'),sec.querySelector('.ctog'),c]){const a=top(x),h=fin-a;if(h<=H-nv-12)return Math.max(0,a-Math.max(nv,(H-h)/2))}
@@ -2531,10 +2604,13 @@ function irA(sel){
     const inp=fbox.querySelector('.fstep.on input.inp');if(inp&&matchMedia('(hover:hover)').matches)inp.focus({preventScroll:true})};
   addEventListener('scrollend',alLlegar,{once:true});setTimeout(alLlegar,1400);
 }
+// botones de Planes: llevan a la página de cada plan y cuentan el clic en el embudo (misma visita que la página del plan)
+document.querySelectorAll('[data-plan]').forEach(a=>a.addEventListener('click',()=>{try{const sid=sessionStorage.lwsid||(sessionStorage.lwsid=Math.random().toString(36).slice(2,10));
+  fetch(ENDPOINT,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain'},body:JSON.stringify({evento:'clic_plan',plan:a.dataset.plan,paso:'',sid,ref:'landing',cel:matchMedia('(max-width:734px)').matches})})}catch(e){}}));
 document.querySelectorAll('a[href="#contacto"]:not([data-close])').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();history.replaceState(null,'','#contacto');ponTab('nos');irA('#contacto')}));
 // ── formulario por pasos ──
 const f=document.getElementById('f'),steps=[...f.querySelectorAll('.fstep')],total=steps.length-1;
-const PROG=[30,44,56,67,77,87,95];
+const PROG=[22,32,41,50,58,66,74,81,88,95];
 const bar=document.getElementById('bar'),cnt=document.getElementById('cnt'),err=document.getElementById('err'),fht=document.getElementById('fh-t');
 const back=document.getElementById('back'),next=document.getElementById('next'),frow=document.getElementById('frow');
 const data={};let i=0;
@@ -2589,6 +2665,14 @@ const REGLAS={
     if(!/^[a-z0-9._]+$/.test(v))return['Usa solo letras, números, puntos o guiones bajos. Ej. @tunegocio'];
     if(/^\.|\.$|\.\./.test(v))return['El usuario no puede empezar ni terminar con punto, ni llevar dos puntos seguidos.'];
     return[null,v]},
+  ciudad:v=>{v=limpia(v);
+    if(!v)return['Escribe la ciudad o colonia de tu negocio.'];
+    if(v.length<2)return['Escribe al menos 2 letras. Ej. Roma Norte, CDMX'];
+    if(v.length>80)return['Es muy largo. Usa máximo 80 caracteres.'];
+    if(!/\p{L}/u.test(v))return['Escríbelo con letras. Ej. Roma Norte, CDMX'];
+    return[null,v]},
+  fotos:v=>v?[null,v]:['Elige una opción para seguir.'],
+  reglas:v=>v?[null,v]:['Elige una opción para seguir.'],
   meta:v=>v?[null,v]:['Elige una opción para seguir.'],
   whatsapp:v=>{const t=v.trim();
     if(!t)return['Escribe tu WhatsApp para mandarte tu revisión.'];
@@ -2601,7 +2685,7 @@ const REGLAS={
     return[null,d]}
 };
 const campo=k=>f.querySelector(`.fstep[data-k="${k}"] input.inp`);
-const valor=k=>k==='meta'?(data.meta||''):(campo(k).value||'');
+const valor=k=>campo(k)?(campo(k).value||''):(data[k]||'');
 function marcaError(k,msg){
   err.textContent=msg;const inp=campo(k);if(!inp)return false;
   inp.setAttribute('aria-invalid','true');inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');
@@ -2632,7 +2716,7 @@ async function avanzar(){
   if(i===total-1){
     if(!validaTodo())return;
     next.disabled=true;next.textContent='Enviando…';
-    const envio={nombre:data.nombre,email:data.email,negocio:data.negocio,giro:data.giro,instagram:data.instagram,meta:data.meta,whatsapp:data.whatsapp,novedades:data.novedades};
+    const envio={nombre:data.nombre,email:data.email,negocio:data.negocio,giro:data.giro,ciudad:data.ciudad,fotos:data.fotos,reglas:data.reglas,plan:data.plan||'',instagram:data.instagram,meta:data.meta,whatsapp:data.whatsapp,novedades:data.novedades};
     try{if(ENDPOINT)await fetch(ENDPOINT,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...envio,sitio:document.getElementById('i-sitio').value,origen:location.href,fecha:new Date().toISOString()})});}catch(e){}
     document.getElementById('done-t').textContent=`Listo, ${nombre1()}.`;
     frow.style.display='none';show(total);f.classList.add('fin'+FIN);return;
